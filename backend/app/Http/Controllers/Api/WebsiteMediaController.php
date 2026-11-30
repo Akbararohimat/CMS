@@ -39,7 +39,7 @@ class WebsiteMediaController extends Controller
         ]);
 
         $file = $validated['file'];
-        $disk = 'public';
+        $disk = config('filesystems.media_disk', 'public');
         $path = $file->store("websites/{$website->id}", $disk);
 
         $media = $website->media()->create([
