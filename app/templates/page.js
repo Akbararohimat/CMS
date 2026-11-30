@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowLeft,
   LayoutTemplate,
   Building2,
   GraduationCap,
@@ -72,15 +73,15 @@ const templateRoutes = {
     accent: "from-orange-700 to-stone-900",
   },
   nusagov: {
-  previewUrl: "/templates/nusagov/preview",
-  manageUrl: null,
-  accent: "from-slate-800 to-blue-950",
-},
+    previewUrl: "/templates/nusagov/preview",
+    manageUrl: null,
+    accent: "from-slate-800 to-blue-950",
+  },
   stayora: {
-  previewUrl: "/templates/stayora/preview",
-  manageUrl: null,
-  accent: "from-emerald-900 to-stone-900",
-},
+    previewUrl: "/templates/stayora/preview",
+    manageUrl: null,
+    accent: "from-emerald-900 to-stone-900",
+  },
   cargoflow: {
     previewUrl: "/templates/cargoflow/preview",
     manageUrl: null,
@@ -197,8 +198,18 @@ export default function TemplatesPage() {
     <main className="min-h-screen bg-[#F7F8FC] p-6 text-slate-900 md:p-8">
       <div className="mx-auto max-w-7xl space-y-8">
 
+        {/* PAGE HEADER */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
+            {/* BACK BUTTON */}
+            <Link
+              href="/"
+              className="mb-5 inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            >
+              <ArrowLeft size={16} />
+              Back to Dashboard
+            </Link>
+
             <div className="mb-2 flex items-center gap-2 text-sm text-slate-500">
               <LayoutTemplate size={16} />
               <span>CMS COMTRONICS</span>
@@ -226,6 +237,7 @@ export default function TemplatesPage() {
           </button>
         </div>
 
+        {/* STATISTICS */}
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat) => (
             <StatCard
@@ -237,6 +249,7 @@ export default function TemplatesPage() {
           ))}
         </section>
 
+        {/* TEMPLATE CATEGORIES */}
         <section className="space-y-4">
           <div>
             <h2 className="text-lg font-bold text-[#102C62]">
@@ -505,24 +518,6 @@ export default function TemplatesPage() {
                           <Eye size={14} />
                           Preview
                         </Link>
-                      )}
-
-                      {routes.manageUrl ? (
-                        <Link
-                          href={routes.manageUrl}
-                          className="flex items-center gap-2 rounded-lg bg-[#102C62] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#193D7D]"
-                        >
-                          <Pencil size={14} />
-                          Manage
-                        </Link>
-                      ) : (
-                        <span
-                          title="Editor template ini belum tersedia"
-                          className="flex cursor-not-allowed items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-400"
-                        >
-                          <Pencil size={14} />
-                          Manage
-                        </span>
                       )}
                     </div>
                   </div>

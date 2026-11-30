@@ -10,6 +10,15 @@ import {
 } from "lucide-react";
 
 import CorpProRenderer from "../../../templates/corppro/preview/CorpProRenderer";
+import StayoraRenderer from "../../../templates/stayora/components/StayoraRenderer";
+import CargoFlowRenderer from "@/app/templates/cargoflow/components/CargoFlowRenderer";
+import EduProRenderer from "../../../templates/edupro/preview/EduProRenderer";
+import TechNovaRenderer from "../../../templates/technova/preview/TechNovaRenderer";
+import GovConnectRenderer from "../../../templates/govconnect/preview/GovConnectRenderer";
+import CampusOneRenderer from "../../../templates/campusone/components/CampusOneRenderer";
+import SchoolMateRenderer from "@/app/templates/schoolmate/components/SchoolMateRenderer";
+import CivicPortalRenderer from "@/app/templates/civicportal/components/CivicPortalRenderer";
+import NusaGovRenderer from "@/app/templates/nusagov/components/NusaGovRenderer";
 
 export default function WebsiteFullPreviewClient() {
   const params = useParams();
@@ -92,15 +101,87 @@ export default function WebsiteFullPreviewClient() {
     );
   }
 
+  const templateSlug = website.template?.slug;
   const config = website.config?.config;
 
-  if (website.template?.slug !== "corppro" || !config) {
+  if (!config) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-white">
+        <div className="text-center">
+          <h2 className="text-lg font-bold text-slate-800">
+            Konfigurasi Website Tidak Ditemukan
+          </h2>
+
+          <Link
+            href={`/websites/${websiteId}`}
+            className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#102C62]"
+          >
+            <ArrowLeft size={16} />
+            Kembali ke Detail
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  let WebsiteRenderer = null;
+
+  switch (templateSlug) {
+    case "corppro":
+      WebsiteRenderer = CorpProRenderer;
+      break;
+
+    case "stayora":
+      WebsiteRenderer = StayoraRenderer;
+      break;
+
+    case "cargoflow":
+      WebsiteRenderer = CargoFlowRenderer;
+      break;
+
+    case "edupro":
+      WebsiteRenderer = EduProRenderer;
+      break;
+
+    case "technova":
+      WebsiteRenderer = TechNovaRenderer;
+      break;
+
+    case "govconnect":
+      WebsiteRenderer = GovConnectRenderer;
+      break;
+
+    case "campusone":
+      WebsiteRenderer = CampusOneRenderer;
+      break;
+    
+    case "schoolmate":
+      WebsiteRenderer = SchoolMateRenderer;
+      break;
+    
+    case "civicportal":
+      WebsiteRenderer = CivicPortalRenderer;
+      break;
+    
+    case "nusagov":
+      WebsiteRenderer = NusaGovRenderer;
+      break;
+
+    default:
+      WebsiteRenderer = null;
+  }
+
+  if (!WebsiteRenderer) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-white">
         <div className="text-center">
           <h2 className="text-lg font-bold text-slate-800">
             Preview Belum Tersedia
           </h2>
+
+          <p className="mt-2 text-sm text-slate-500">
+            Template {templateSlug || "tidak diketahui"} belum memiliki renderer.
+          </p>
 
           <Link
             href={`/websites/${websiteId}`}
@@ -126,7 +207,7 @@ export default function WebsiteFullPreviewClient() {
         </Link>
       </div>
 
-      <CorpProRenderer config={config} />
+      <WebsiteRenderer config={config} />
     </main>
   );
 }

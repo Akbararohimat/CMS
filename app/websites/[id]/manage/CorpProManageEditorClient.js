@@ -1693,9 +1693,9 @@ export default function ManageEditorClient() {
             <Link
               href={`/websites/${websiteId}`}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
-              aria-label="Kembali ke detail website"
             >
-              <ArrowLeft size={17} />
+              <ArrowLeft size={16} />
+              <span>Back to Website Detail</span>
             </Link>
 
             <div className="min-w-0">

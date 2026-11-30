@@ -972,24 +972,68 @@ function Footer({ config }) {
   );
 }
 
+const sectionComponents = {
+  header: Header,
+  hero: Hero,
+  leadership: Leadership,
+  profile: Profile,
+  services: Services,
+  news: News,
+  announcements: Announcements,
+  programs: Programs,
+  information: Information,
+  agenda: Agenda,
+  gallery: Gallery,
+  contact: Contact,
+  footer: Footer,
+};
+
+const defaultSectionOrder = [
+  "header",
+  "hero",
+  "leadership",
+  "profile",
+  "services",
+  "news",
+  "announcements",
+  "programs",
+  "information",
+  "agenda",
+  "gallery",
+  "contact",
+  "footer",
+];
+
 export default function NusaGovRenderer({ config }) {
   if (!config) return null;
 
+  const savedSections = Array.isArray(config.editorSections)
+    ? config.editorSections
+    : null;
+
+  const sections = savedSections
+    ? savedSections
+        .filter(
+          (section) =>
+            sectionComponents[section.id] &&
+            section.visible !== false
+        )
+        .sort((a, b) => a.order - b.order)
+        .map((section) => section.id)
+    : defaultSectionOrder;
+
   return (
     <main className="min-h-screen bg-white font-sans text-[#202D3B]">
-      <Header config={config} />
-      <Hero config={config} />
-      <Leadership config={config} />
-      <Profile config={config} />
-      <Services config={config} />
-      <News config={config} />
-      <Announcements config={config} />
-      <Programs config={config} />
-      <Information config={config} />
-      <Agenda config={config} />
-      <Gallery config={config} />
-      <Contact config={config} />
-      <Footer config={config} />
+      {sections.map((sectionId) => {
+        const SectionComponent = sectionComponents[sectionId];
+
+        return (
+          <SectionComponent
+            key={sectionId}
+            config={config}
+          />
+        );
+      })}
     </main>
   );
 }

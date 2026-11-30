@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowLeft,
   Users,
   Search,
   Plus,
@@ -224,33 +225,40 @@ export default function ClientsPage() {
       <div className="mx-auto max-w-7xl space-y-8">
 
         {/* Page Header */}
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <div className="mb-2 flex items-center gap-2 text-sm text-slate-500">
-              <Users size={16} />
-              <span>CMS COMTRONICS</span>
-              <span>/</span>
-              <span>Clients</span>
-            </div>
-
-            <h1 className="text-2xl font-bold tracking-tight text-[#102C62] md:text-3xl">
-              Client Management
-            </h1>
-
-            <p className="mt-2 text-sm text-slate-500">
-              Kelola data pelanggan dan informasi perusahaan.
-            </p>
-          </div>
-
+        <div className="space-y-4">
           <Link
-            href="/clients/create"
-            className="flex shrink-0 items-center gap-2 rounded-xl bg-[#102C62] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#193D7D]"
-          >
-            <Plus size={17} />
-            Add Client
-          </Link>
-        </div>
+            href="/"
+            className="inline-flex h-9 items-center gap-2 border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+              <ArrowLeft size={16} />
+              Back to Dashboard
+            </Link>
 
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <div className="mb-2 flex items-center gap-2 text-sm text-slate-500">
+                  <Users size={16} />
+                  <span>CMS COMTRONICS</span>
+                  <span>/</span>
+                  <span>Clients</span>
+                </div>
+
+                <h1 className="text-2xl font-bold tracking-tgiht text-[#102C62] md:text-3xl">
+                  Client Management
+                </h1>
+
+                <p className="mt-2 text-sm text-slate-500">
+                  Kelola data pelanggan dan infromasi perusahaan.
+                </p>
+              </div>
+
+              <Link
+                href="/clients/create"
+                className="flex shrink-0 items-center gap-2 rounded-xl bg-[#102C62] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#193D7D]">
+                  <Plus size={17} />
+                  Add Client
+                </Link>
+        </div>
+</div>
         {/* Statistics */}
         <section className="grid grid-cols-3 gap-4">
           {stats.map((stat) => (

@@ -9,6 +9,8 @@ use App\Models\Website;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\facades\Storage;
+use Illuminate\Support\Facades\Log;
 
 class WebsiteController extends Controller
 {
@@ -187,14 +189,39 @@ class WebsiteController extends Controller
     /**
      * Delete a website.
      */
-    public function destroy(string $id)
-    {
-        $website = Website::findOrFail($id);
 
+   /**
+ * Delete a website and its associated media files.
+ */
+public function destroy(string $id)
+{
+    $website = Website::findOrFail($id);
+
+    // Simpan daftar file sebelum record media ikut terhapus.
+    $mediaFiles = $website->media()
+        ->get(['disk', 'file_path']);
+
+    // Hapus website beserta config dan record media
+    // melalui foreign key cascade.
+    DB::transaction(function () use ($website) {
         $website->delete();
+    });
 
-        return response()->json([
-            'message' => 'Website berhasil dihapus.',
-        ]);
+    // Bersihkan file fisik milik website tersebut.
+    foreach ($mediaFiles as $media) {
+        try {
+            Storage::disk($media->disk)->delete($media->file_path);
+        } catch (\Throwable $error) {
+            Log::warning('Gagal menghapus file media website.', [
+                'website_id' => $id,
+                'file_path' => $media->file_path,
+                'error' => $error->getMessage(),
+            ]);
+        }
     }
+
+    return response()->json([
+        'message' => 'Website berhasil dihapus.',
+    ]);
 }
+   }

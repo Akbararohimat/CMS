@@ -3,11 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowLeft,
   Globe,
   Search,
   Plus,
   Eye,
   Pencil,
+  Trash2,
   RefreshCw,
   AlertCircle,
   Building2,
@@ -18,6 +20,8 @@ import {
   ChevronLeft,
   ChevronRight,
   SlidersHorizontal,
+  X,
+  AlertTriangle,
 } from "lucide-react";
 
 const PAGE_SIZE = 10;
@@ -49,13 +53,10 @@ function getStatusStyle(status) {
   switch (status?.toLowerCase()) {
     case "active":
       return "bg-emerald-50 text-emerald-700";
-
     case "draft":
       return "bg-amber-50 text-amber-700";
-
     case "inactive":
       return "bg-slate-100 text-slate-600";
-
     default:
       return "bg-slate-100 text-slate-600";
   }
@@ -67,20 +68,16 @@ function getStatusLabel(status) {
   return status.charAt(0).toUpperCase() + status.slice(1);
 }
 
-// Mengambil seluruh halaman data dari Laravel pagination.
 async function fetchAllPages(endpoint) {
   const allItems = [];
   let page = 1;
   let lastPage = 1;
 
   do {
-    const response = await fetch(
-      `${endpoint}?page=${page}`,
-      {
-        method: "GET",
-        cache: "no-store",
-      }
-    );
+    const response = await fetch(`${endpoint}?page=${page}`, {
+      method: "GET",
+      cache: "no-store",
+    });
 
     const result = await response.json();
 
@@ -113,6 +110,11 @@ export default function WebsitesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [selectedWebsite, setSelectedWebsite] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+
   async function fetchWebsites() {
     try {
       setLoading(true);
@@ -138,7 +140,53 @@ export default function WebsitesPage() {
     fetchWebsites();
   }, []);
 
-  // Statistics
+  async function handleDeleteWebsite() {
+    if (!selectedWebsite || deleting) return;
+
+    try {
+      setDeleting(true);
+      setDeleteError("");
+
+      const response = await fetch(
+        `/api/websites/${encodeURIComponent(selectedWebsite.id)}`,
+        {
+          method: "DELETE",
+          headers: {
+            Accept: "application/json",
+          },
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || "Gagal menghapus website."
+        );
+      }
+
+      const deletedName = selectedWebsite.name;
+
+      setWebsites((current) =>
+        current.filter(
+          (website) => website.id !== selectedWebsite.id
+        )
+      );
+
+      setSelectedWebsite(null);
+      setSuccessMessage(
+        `Website "${deletedName}" berhasil dihapus.`
+      );
+      setCurrentPage(1);
+    } catch (err) {
+      setDeleteError(
+        err.message || "Terjadi kesalahan saat menghapus website."
+      );
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   const stats = useMemo(() => {
     return [
       {
@@ -170,7 +218,6 @@ export default function WebsitesPage() {
     ];
   }, [websites]);
 
-  // Search and filters
   const filteredWebsites = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
 
@@ -203,7 +250,6 @@ export default function WebsitesPage() {
     templateFilter,
   ]);
 
-  // Client-side pagination after retrieving all API pages.
   const totalPages = Math.max(
     1,
     Math.ceil(filteredWebsites.length / PAGE_SIZE)
@@ -218,7 +264,6 @@ export default function WebsitesPage() {
     setCurrentPage(1);
   }, [searchQuery, statusFilter, templateFilter]);
 
-  // Pagination information
   const startItem =
     filteredWebsites.length === 0
       ? 0
@@ -235,13 +280,33 @@ export default function WebsitesPage() {
     setTemplateFilter("all");
   }
 
+  function openDeleteDialog(website) {
+    setDeleteError("");
+    setSuccessMessage("");
+    setSelectedWebsite(website);
+  }
+
+  function closeDeleteDialog() {
+    if (deleting) return;
+
+    setSelectedWebsite(null);
+    setDeleteError("");
+  }
+
   return (
     <main className="min-h-screen bg-[#F7F8FC] p-6 text-slate-900 md:p-8">
       <div className="mx-auto max-w-7xl space-y-8">
 
-        {/* Page Header */}
         <div className="flex items-center justify-between gap-4">
           <div>
+            <Link
+              href="/"
+              className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#102C62]"
+            >
+              <ArrowLeft size={16} />
+              Back to Dashboard
+            </Link>
+
             <div className="mb-2 flex items-center gap-2 text-sm text-slate-500">
               <Globe size={16} />
               <span>CMS COMTRONICS</span>
@@ -267,7 +332,24 @@ export default function WebsitesPage() {
           </Link>
         </div>
 
-        {/* Statistics */}
+        {successMessage && (
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+            <div className="flex items-center gap-2 text-sm font-medium text-emerald-700">
+              <CheckCircle2 size={17} />
+              {successMessage}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSuccessMessage("")}
+              className="text-emerald-700 hover:text-emerald-900"
+              aria-label="Tutup notifikasi"
+            >
+              <X size={17} />
+            </button>
+          </div>
+        )}
+
         <section className="grid grid-cols-4 gap-4">
           {stats.map((stat) => (
             <StatCard
@@ -279,7 +361,6 @@ export default function WebsitesPage() {
           ))}
         </section>
 
-        {/* Website List */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
@@ -297,7 +378,6 @@ export default function WebsitesPage() {
             </span>
           </div>
 
-          {/* Search and Filters */}
           <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
             <div className="relative flex-1">
               <Search
@@ -370,7 +450,6 @@ export default function WebsitesPage() {
             </button>
           </div>
 
-          {/* Table */}
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
 
             {loading && (
@@ -478,7 +557,6 @@ export default function WebsitesPage() {
                           key={website.id}
                           className="transition hover:bg-slate-50/70"
                         >
-                          {/* Website */}
                           <td className="px-5 py-4">
                             <div className="flex items-center gap-3">
                               <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FA] text-[#102C62]">
@@ -497,7 +575,6 @@ export default function WebsitesPage() {
                             </div>
                           </td>
 
-                          {/* Customer */}
                           <td className="px-5 py-4">
                             <div className="flex items-center gap-2">
                               <Building2
@@ -511,7 +588,6 @@ export default function WebsitesPage() {
                             </div>
                           </td>
 
-                          {/* Template */}
                           <td className="px-5 py-4">
                             <div className="flex items-center gap-2">
                               <LayoutTemplate
@@ -525,7 +601,6 @@ export default function WebsitesPage() {
                             </div>
                           </td>
 
-                          {/* Status */}
                           <td className="px-5 py-4">
                             <span
                               className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${getStatusStyle(
@@ -536,12 +611,10 @@ export default function WebsitesPage() {
                             </span>
                           </td>
 
-                          {/* Created */}
                           <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-500">
                             {formatDate(website.created_at)}
                           </td>
 
-                          {/* Actions */}
                           <td className="px-5 py-4">
                             <div className="flex items-center justify-end gap-1.5">
                               <ActionButton
@@ -560,6 +633,13 @@ export default function WebsitesPage() {
                                 }}
                                 primary
                               />
+
+                              <ActionButton
+                                label="Delete"
+                                icon={Trash2}
+                                onClick={() => openDeleteDialog(website)}
+                                danger
+                              />
                             </div>
                           </td>
                         </tr>
@@ -567,7 +647,6 @@ export default function WebsitesPage() {
                     </tbody>
                   </table>
 
-                  {/* Pagination */}
                   <div className="flex items-center justify-between border-t border-slate-200 px-5 py-4">
                     <p className="text-sm text-slate-500">
                       Showing{" "}
@@ -616,6 +695,110 @@ export default function WebsitesPage() {
           </div>
         </section>
       </div>
+
+      {selectedWebsite && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closeDeleteDialog();
+            }
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-dialog-title"
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+          >
+            <div className="flex items-start justify-between">
+              <div className="flex size-11 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                <AlertTriangle size={22} />
+              </div>
+
+              <button
+                type="button"
+                onClick={closeDeleteDialog}
+                disabled={deleting}
+                className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-40"
+                aria-label="Tutup dialog"
+              >
+                <X size={19} />
+              </button>
+            </div>
+
+            <h2
+              id="delete-dialog-title"
+              className="mt-5 text-lg font-bold text-slate-900"
+            >
+              Hapus Website?
+            </h2>
+
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              Kamu akan menghapus website berikut:
+            </p>
+
+            <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <p className="text-sm font-semibold text-slate-900">
+                {selectedWebsite.name}
+              </p>
+
+              <p className="mt-1 text-xs text-slate-500">
+                {selectedWebsite.customer?.company_name || "Customer tidak diketahui"}
+              </p>
+
+              <p className="mt-1 text-xs text-slate-500">
+                Template: {selectedWebsite.template?.name || "-"}
+              </p>
+
+              <p className="mt-1 text-xs text-slate-500">
+                Domain: {selectedWebsite.domain || selectedWebsite.slug}
+              </p>
+            </div>
+
+            <p className="mt-4 text-sm leading-6 text-red-600">
+              Konfigurasi dan media milik website ini juga akan dihapus.
+              Data customer serta website lainnya tidak akan terpengaruh.
+            </p>
+
+            {deleteError && (
+              <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+                {deleteError}
+              </div>
+            )}
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={closeDeleteDialog}
+                disabled={deleting}
+                className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDeleteWebsite}
+                disabled={deleting}
+                className="flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {deleting ? (
+                  <>
+                    <RefreshCw size={15} className="animate-spin" />
+                    Deleting...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 size={15} />
+                    Delete Website
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
@@ -645,6 +828,7 @@ function ActionButton({
   icon: Icon,
   onClick,
   primary = false,
+  danger = false,
 }) {
   return (
     <button
@@ -653,9 +837,11 @@ function ActionButton({
       aria-label={label}
       onClick={onClick}
       className={`flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition ${
-        primary
-          ? "bg-[#102C62] text-white hover:bg-[#193D7D]"
-          : "border border-slate-200 text-slate-600 hover:bg-slate-50"
+        danger
+          ? "border border-red-200 text-red-600 hover:bg-red-50"
+          : primary
+            ? "bg-[#102C62] text-white hover:bg-[#193D7D]"
+            : "border border-slate-200 text-slate-600 hover:bg-slate-50"
       }`}
     >
       <Icon size={14} />

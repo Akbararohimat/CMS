@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import "../campusone.css";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import {
   ArrowDown,
   ArrowLeft,
@@ -14,9 +15,9 @@ import {
   X,
 } from "lucide-react";
 
-function useReveal() {
+function useReveal(dependencies = []) {
   useEffect(() => {
-    const elements = document.querySelectorAll(".co-reveal");
+    const elements = document.querySelectorAll(".campusone .co-reveal");
 
     if (!("IntersectionObserver" in window)) {
       elements.forEach((element) => element.classList.add("is-visible"));
@@ -38,7 +39,7 @@ function useReveal() {
     elements.forEach((element) => observer.observe(element));
 
     return () => observer.disconnect();
-  }, []);
+  }, dependencies);
 }
 
 function Header({ config }) {
@@ -392,19 +393,56 @@ function Footer({ config }) {
   );
 }
 
-export default function CampusOneRenderer({ config }) {
-  useReveal();
+export default function CampusOneRenderer({ config = {} }) {
+  const savedSections = config.editorSections;
+
+  const orderedSections = useMemo(() => {
+    const sectionDefinitions = [
+      { id: "header", component: <Header config={config} /> },
+      { id: "hero", component: <Hero config={config} /> },
+      { id: "programs", component: <Programs config={config} /> },
+      { id: "about", component: <About config={config} /> },
+      { id: "campusLife", component: <CampusLife config={config} /> },
+      { id: "news", component: <News config={config} /> },
+      { id: "admissions", component: <Admissions config={config} /> },
+      { id: "footer", component: <Footer config={config} /> },
+    ];
+
+    return sectionDefinitions
+      .map((section, index) => {
+        const saved = Array.isArray(savedSections)
+          ? savedSections.find((item) => item.id === section.id)
+          : null;
+
+        return {
+          ...section,
+          visible: saved?.visible !== false,
+          order: saved?.order ?? index,
+        };
+      })
+      .filter((section) => section.visible)
+      .sort((a, b) => a.order - b.order);
+  }, [config, savedSections]);
+
+  useReveal([orderedSections]);
+
+  const identity = config.identity || {};
+
+  const themeVariables = {
+    "--co-green": identity.primaryColor || "#073b2d",
+    "--co-green-dark": identity.primaryColor || "#04271e",
+    "--co-gold": identity.secondaryColor || "#ddaf4b",
+    "--co-cream": identity.backgroundColor || "#f8f5ef",
+    "--co-ink": identity.textColor || "#17372d",
+  };
 
   return (
-    <main className="campusone">
-      <Header config={config} />
-      <Hero config={config} />
-      <Programs config={config} />
-      <About config={config} />
-      <CampusLife config={config} />
-      <News config={config} />
-      <Admissions config={config} />
-      <Footer config={config} />
+    <main className="campusone" style={themeVariables}>
+      {orderedSections.map((section) => (
+        <Fragment key={section.id}>
+          {section.component}
+        </Fragment>
+      ))}
     </main>
   );
 }

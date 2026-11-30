@@ -558,7 +558,15 @@ export default function StayoraManageEditorClient() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50">
+      <main className="relative flex min-h-screen items-center justify-center bg-slate-50">
+        <Link
+          href={`/websites/${websiteId}`}
+          className="absolute left-6 top-6 inline-flex items-center gap-2 border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
+        >
+          <ArrowLeft size={16} />
+          Back to Website Detail
+        </Link>
+
         <div className="flex items-center gap-3 text-sm text-slate-500">
           <LoaderCircle size={17} className="animate-spin" />
           Memuat editor Stayora...
@@ -573,11 +581,13 @@ export default function StayoraManageEditorClient() {
         <div className="max-w-md border border-slate-200 bg-white p-7">
           <AlertCircle className="mx-auto mb-3 text-red-500" size={25} />
           <p className="text-center text-sm text-slate-700">{error}</p>
+
           <Link
-            href="/websites"
-            className="mt-5 block text-center text-sm font-medium text-slate-700 underline"
+            href={`/websites/${websiteId}`}
+            className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-slate-700 underline"
           >
-            Kembali ke Websites
+            <ArrowLeft size={15} />
+            Back to Website Detail
           </Link>
         </div>
       </main>
@@ -663,11 +673,11 @@ export default function StayoraManageEditorClient() {
       <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-5 lg:px-8">
         <div className="flex min-w-0 items-center gap-4">
           <Link
-            href="/websites"
-            className="flex size-9 shrink-0 items-center justify-center border border-slate-200 text-slate-600 hover:bg-slate-50"
-            aria-label="Kembali ke websites"
+            href={`/websites/${websiteId}`}
+            className="inline-flex h-9 shrink-0 items-center gap-2 border border-slate-200 px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
           >
-            <ArrowLeft size={17} />
+            <ArrowLeft size={16} />
+            <span>Back to Website Detail</span>
           </Link>
 
           <div className="min-w-0">
@@ -772,9 +782,7 @@ export default function StayoraManageEditorClient() {
                   <div className="flex shrink-0 items-center pr-1">
                     <button
                       type="button"
-                      onClick={() =>
-                        moveSection(index, -1)
-                      }
+                      onClick={() => moveSection(index, -1)}
                       disabled={index === 0}
                       className="p-1 text-slate-400 hover:text-slate-900 disabled:opacity-25"
                       aria-label={`Move ${section.label} up`}
@@ -783,9 +791,7 @@ export default function StayoraManageEditorClient() {
                     </button>
                     <button
                       type="button"
-                      onClick={() =>
-                        moveSection(index, 1)
-                      }
+                      onClick={() => moveSection(index, 1)}
                       disabled={index === sectionSettings.length - 1}
                       className="p-1 text-slate-400 hover:text-slate-900 disabled:opacity-25"
                       aria-label={`Move ${section.label} down`}

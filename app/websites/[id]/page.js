@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -18,7 +17,7 @@ import {
 
 import CorpProRenderer from "../../templates/corppro/preview/CorpProRenderer";
 
-export default function WebsiteDetailPage() {
+function WebsiteDetailContent() {
   const params = useParams();
   const websiteId = params.id;
 
@@ -83,37 +82,38 @@ export default function WebsiteDetailPage() {
 
   if (error || !website) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F7F8FC] p-6">
-        <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-8 text-center">
-          <AlertCircle
-            size={32}
-            className="mx-auto text-red-500"
-          />
+      <main className="min-h-screen bg-[#F7F8FC] p-6 lg:p-8">
+        <div className="mx-auto max-w-[1500px]">
+          <Link
+            href="/websites"
+            className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#102C62]"
+          >
+            <ArrowLeft size={16} />
+            Back to Website Management
+          </Link>
 
-          <h2 className="mt-4 text-lg font-bold text-slate-800">
-            Website Tidak Ditemukan
-          </h2>
+          <div className="mx-auto mt-16 w-full max-w-md rounded-xl border border-slate-200 bg-white p-8 text-center">
+            <AlertCircle
+              size={32}
+              className="mx-auto text-red-500"
+            />
 
-          <p className="mt-2 text-sm text-slate-500">
-            {error || "Data website tidak tersedia."}
-          </p>
+            <h2 className="mt-4 text-lg font-bold text-slate-800">
+              Website Tidak Ditemukan
+            </h2>
 
-          <div className="mt-6 flex justify-center gap-3">
+            <p className="mt-2 text-sm text-slate-500">
+              {error || "Data website tidak tersedia."}
+            </p>
+
             <button
               type="button"
               onClick={fetchWebsite}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#102C62] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#193D7D]"
+              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#102C62] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#193D7D]"
             >
               <RefreshCw size={15} />
               Coba Lagi
             </button>
-
-            <Link
-              href="/websites"
-              className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
-            >
-              Kembali
-            </Link>
           </div>
         </div>
       </main>
@@ -123,6 +123,7 @@ export default function WebsiteDetailPage() {
   const customer = website.customer;
   const template = website.template;
   const config = website.config?.config;
+
   const mediaCount = Array.isArray(website.media)
     ? website.media.length
     : 0;
@@ -142,15 +143,16 @@ export default function WebsiteDetailPage() {
   return (
     <main className="min-h-screen bg-[#F7F8FC] p-6 lg:p-8">
       <div className="mx-auto max-w-[1500px] space-y-6">
+
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <Link
               href="/websites"
-              className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#102C62]"
+              className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#102C62]"
             >
               <ArrowLeft size={16} />
-              Back to Websites
+              Back to Website Management
             </Link>
 
             <h1 className="text-2xl font-bold text-slate-900">
@@ -220,6 +222,7 @@ export default function WebsiteDetailPage() {
               <h2 className="text-base font-bold text-slate-900">
                 Website Information
               </h2>
+
               <p className="mt-1 text-sm text-slate-500">
                 Basic information about this website.
               </p>
@@ -228,13 +231,20 @@ export default function WebsiteDetailPage() {
             <div className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
               <InfoItem label="Website Name" value={website.name} />
               <InfoItem label="Slug" value={website.slug} />
-              <InfoItem label="Domain" value={website.domain || "Not configured"} />
+
+              <InfoItem
+                label="Domain"
+                value={website.domain || "Not configured"}
+              />
+
               <InfoItem label="Template" value={template?.name} />
               <InfoItem label="Category" value={template?.category} />
+
               <InfoItem
                 label="Created At"
                 value={formatDate(website.created_at)}
               />
+
               <InfoItem
                 label="Last Updated"
                 value={formatDate(website.updated_at)}
@@ -263,6 +273,7 @@ export default function WebsiteDetailPage() {
               <h2 className="text-base font-bold text-slate-900">
                 Customer Information
               </h2>
+
               <p className="mt-1 text-sm text-slate-500">
                 Website owner details.
               </p>
@@ -389,4 +400,27 @@ function formatDate(date) {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+export default function WebsiteDetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-[#F7F8FC]">
+          <div className="text-center">
+            <RefreshCw
+              size={27}
+              className="mx-auto animate-spin text-[#102C62]"
+            />
+
+            <p className="mt-4 text-sm font-medium text-slate-600">
+              Memuat detail website...
+            </p>
+          </div>
+        </main>
+      }
+    >
+      <WebsiteDetailContent />
+    </Suspense>
+  );
 }
