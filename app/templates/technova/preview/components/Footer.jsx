@@ -20,9 +20,10 @@ export default function Footer({ config }) {
   const email = footer.email || "";
   const phone = footer.phone || "";
   const address = footer.address || "";
+
   const copyright =
     footer.copyright ||
-    `© ${new Date().getFullYear()} ${siteName}. All rights reserved.`;
+    `© 2026 ${siteName}. All rights reserved.`;
 
   return (
     <footer className="bg-emerald-950 text-white">
